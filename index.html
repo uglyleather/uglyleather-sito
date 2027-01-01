@@ -388,14 +388,20 @@
       /* ---------- Video still life: un blocco per video, ben separati,
          con accanto il carosello delle foto dell'articolo ---------- */
       .video-blocks { display: flex; flex-direction: column; }
-      .video-block { display: grid; grid-template-columns: minmax(230px, 320px) minmax(0, 1fr); gap: clamp(1.4rem, 3.5vw, 3rem); align-items: stretch; padding: clamp(2.4rem, 5vw, 3.8rem) 0; }
+      /* Video e carosello di foto affiancato hanno esattamente la stessa
+         altezza, allineati in linea: il video sta nella prima riga della
+         griglia e il carosello si estende solo su quella riga; i pulsanti
+         (Mi piace / Vai allo shop) stanno sotto il video, in una seconda
+         riga che non allunga più il carosello. */
+      .video-block { display: grid; grid-template-columns: minmax(230px, 320px) minmax(0, 1fr); grid-template-rows: auto auto; gap: 1rem clamp(1.4rem, 3.5vw, 3rem); padding: clamp(2.4rem, 5vw, 3.8rem) 0; }
       .video-block:first-child { padding-top: 0.4rem; }
       .video-block + .video-block { border-top: 1px solid var(--line); }
-      .video-side { display: flex; flex-direction: column; align-items: center; gap: 1rem; min-width: 0; width: 100%; }
-      .still-life-media { background: transparent; aspect-ratio: 9 / 16; margin: 0; width: 100%; overflow: hidden; }
+      .video-side { display: contents; }
+      .still-life-media { grid-column: 1; grid-row: 1; align-self: start; background: transparent; aspect-ratio: 9 / 16; margin: 0; width: 100%; overflow: hidden; }
       .still-life-media video { display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; }
-      .video-side .btn { width: 100%; }
-      .video-carousel { overflow: hidden; background: var(--tile); min-height: 0; position: relative; touch-action: pan-y; }
+      .video-actions { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 1rem; min-width: 0; width: 100%; }
+      .video-actions .btn { width: 100%; }
+      .video-carousel { grid-column: 2; grid-row: 1; align-self: stretch; overflow: hidden; background: var(--tile); min-height: 0; position: relative; touch-action: pan-y; }
       .video-carousel-track { display: flex; width: max-content; height: 100%; animation: worn-scroll 60s linear infinite; }
       .video-carousel[data-dir="right"] .video-carousel-track { animation-direction: reverse; }
       .video-carousel:hover .video-carousel-track, .video-carousel.is-touching .video-carousel-track { animation-play-state: paused; }
@@ -403,10 +409,20 @@
       .video-carousel-half figure { margin: 0; height: 100%; flex: none; background: var(--tile); }
       .video-carousel-half img { display: block; height: 100%; width: auto; max-width: none; }
       @media (max-width: 760px) {
-        .video-block { grid-template-columns: 1fr; gap: 1.2rem; }
-        .video-side .still-life-media { max-width: 340px; }
-        .video-carousel { height: 300px; }
+        .video-block { grid-template-columns: 1fr; grid-template-rows: auto auto auto; gap: 1.2rem; }
+        .still-life-media { justify-self: center; max-width: 340px; }
+        .video-actions { grid-column: 1; grid-row: 2; }
+        /* Stessa altezza del video anche da telefono: il video è largo
+           min(340px, larghezza contenuto) e alto 16/9 della larghezza;
+           il carosello sotto prende la stessa altezza. */
+        .video-carousel { grid-column: 1; grid-row: 3; height: min(604px, calc((100vw - 2.5rem) * 1.7778)); }
       }
+
+      /* ---------- Testo «Le collaborazioni UGLY»: tra i blocchi video
+         (ultimo: la borsa che scorre) e le strisce di foto indossate --- */
+      .collab-intro { text-align: center; max-width: 780px; margin: 0 auto 2.6rem; }
+      .collab-intro h3 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); margin: 0 0 0.7rem; text-wrap: balance; }
+      .collab-intro p { color: var(--ink-soft); margin: 0 auto; max-width: 62ch; font-size: 1rem; line-height: 1.65; text-wrap: balance; }
       @media (prefers-reduced-motion: reduce) {
         .worn-track, .video-carousel-track { animation: none; }
       }
@@ -1056,8 +1072,10 @@
               <source src="assets/video-reggiseno-due-picche.mp4" type="video/mp4" />
               </video>
               </div>
-              <button type="button" class="like-btn" data-like-id="video-reggiseno-due-picche" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
-              <button type="button" class="btn btn-solid" data-open-prod="reggiseno-due-di-picche">Vai allo shop</button>
+              <div class="video-actions">
+                <button type="button" class="like-btn" data-like-id="video-reggiseno-due-picche" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
+                <button type="button" class="btn btn-solid" data-open-prod="reggiseno-due-di-picche">Vai allo shop</button>
+              </div>
           
             </div>
             <div class="video-carousel" data-gallery-for="reggiseno-due-di-picche" data-dir="left" aria-label="Foto del Reggiseno in Pelle Due di Picche">
@@ -1071,8 +1089,10 @@
               <source src="assets/video-cravatta-ugly.mp4" type="video/mp4" />
               </video>
               </div>
-              <button type="button" class="like-btn" data-like-id="video-cravatta-ugly" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
-              <button type="button" class="btn btn-solid" data-open-prod="cravatta-ugly">Vai allo shop</button>
+              <div class="video-actions">
+                <button type="button" class="like-btn" data-like-id="video-cravatta-ugly" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
+                <button type="button" class="btn btn-solid" data-open-prod="cravatta-ugly">Vai allo shop</button>
+              </div>
           
             </div>
             <div class="video-carousel" data-gallery-for="cravatta-ugly" data-dir="right" aria-label="Foto della Cravatta UGLY">
@@ -1086,8 +1106,10 @@
               <source src="assets/video-collana-geometrica.mp4" type="video/mp4" />
               </video>
               </div>
-              <button type="button" class="like-btn" data-like-id="video-collana-geometrica" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
-              <button type="button" class="btn btn-solid" data-open-prod="collana-geometrica">Vai allo shop</button>
+              <div class="video-actions">
+                <button type="button" class="like-btn" data-like-id="video-collana-geometrica" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
+                <button type="button" class="btn btn-solid" data-open-prod="collana-geometrica">Vai allo shop</button>
+              </div>
           
             </div>
             <div class="video-carousel" data-gallery-for="collana-geometrica" data-dir="left" aria-label="Foto della Collana Collare Geometrico">
@@ -1101,8 +1123,10 @@
               <source src="assets/video-harness-underbust.mp4" type="video/mp4" />
               </video>
               </div>
-              <button type="button" class="like-btn" data-like-id="video-harness-underbust" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
-              <button type="button" class="btn btn-solid" data-open-prod="harness-underbust">Vai allo shop</button>
+              <div class="video-actions">
+                <button type="button" class="like-btn" data-like-id="video-harness-underbust" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
+                <button type="button" class="btn btn-solid" data-open-prod="harness-underbust">Vai allo shop</button>
+              </div>
           
             </div>
             <div class="video-carousel" data-gallery-for="harness-underbust" data-dir="right" aria-label="Foto dell'Harness Underbust con Spallacci">
@@ -1116,8 +1140,10 @@
               <source src="assets/video-choker-morso.mp4" type="video/mp4" />
               </video>
               </div>
-              <button type="button" class="like-btn" data-like-id="video-choker-morso" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
-              <button type="button" class="btn btn-solid" data-open-prod="choker-morso">Vai allo shop</button>
+              <div class="video-actions">
+                <button type="button" class="like-btn" data-like-id="video-choker-morso" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
+                <button type="button" class="btn btn-solid" data-open-prod="choker-morso">Vai allo shop</button>
+              </div>
           
             </div>
             <div class="video-carousel" data-gallery-for="choker-morso" data-dir="left" aria-label="Foto del Girocollo in Pelle con Morso da Cavallo e Colletto a Punta">
@@ -1131,8 +1157,10 @@
               <source src="assets/video-cintura-morso.mp4" type="video/mp4" />
               </video>
               </div>
-              <button type="button" class="like-btn" data-like-id="video-cintura-morso" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
-              <button type="button" class="btn btn-solid" data-open-prod="cintura-morso">Vai allo shop</button>
+              <div class="video-actions">
+                <button type="button" class="like-btn" data-like-id="video-cintura-morso" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
+                <button type="button" class="btn btn-solid" data-open-prod="cintura-morso">Vai allo shop</button>
+              </div>
           
             </div>
             <div class="video-carousel" data-gallery-for="cintura-morso" data-dir="right" aria-label="Foto della Cintura Corsetto con Morso">
@@ -1146,13 +1174,19 @@
               <source src="assets/video-pochette-busta.mp4" type="video/mp4" />
               </video>
               </div>
-              <button type="button" class="like-btn" data-like-id="video-pochette-busta" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
-              <a class="btn btn-solid" href="https://www.vinted.it/items/11125965569-pochette-in-vera-pelle-nera-con-borchie-e-catena-borsetta-a-busta-gothic-punk-fatta-a-mano" target="_blank" rel="noopener">Vai allo shop</a>
+              <div class="video-actions">
+                <button type="button" class="like-btn" data-like-id="video-pochette-busta" aria-pressed="false" aria-label="Mi piace a questo video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.6C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg><span class="like-count">—</span></button>
+                <a class="btn btn-solid" href="https://www.vinted.it/items/11125965569-pochette-in-vera-pelle-nera-con-borchie-e-catena-borsetta-a-busta-gothic-punk-fatta-a-mano" target="_blank" rel="noopener">Vai allo shop</a>
+              </div>
             </div>
             <div class="video-carousel" data-gallery-for="pochette-busta" data-dir="right" aria-label="Fotogrammi dal video della Pochette a Busta">
               <div class="video-carousel-track"></div>
             </div>
           </div>
+        </div>
+        <div class="collab-intro">
+          <h3>Le collaborazioni UGLY</h3>
+          <p>Questi sono i nostri accessori, indossati e interpretati nelle collaborazioni con artisti e stylist: shooting, editoriali e palchi dove ogni articolo UGLY prende vita addosso a chi lo sceglie. Pelle vera, fatta a mano a Milano — e mille modi di essere UGLY.</p>
         </div>
         <div class="worn-strips" id="wornGrid"></div>
       </section>
